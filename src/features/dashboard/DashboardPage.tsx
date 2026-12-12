@@ -29,11 +29,15 @@ const HEATMAP_WEEKS = 53;
  *
  * 页面上所有卡片都围绕"当前查看的那一天"（selected）联动：
  * 点热力图格子 / 时间段的某一行，都会把 selected 切过去，四块数据一起重算。
+ *
+ * 统计口径（工作 / 摸鱼）由后端按设置算好后送过来，这里只负责换文案：
+ * 同一份接口在两种模式下返回的分别是"活跃时段"和"上班时间内空闲时段"。
  */
 export function DashboardPage() {
   const { t, lang } = useI18n();
-  const { sampleTick } = useAppData();
+  const { settings, sampleTick } = useAppData();
 
+  const fish = settings.statsMode === "fish";
   const today = todayKey();
   const [selected, setSelected] = useState(today);
   const [summary, setSummary] = useState<DaySummary | null>(null);
@@ -68,38 +72,41 @@ export function DashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, [selected, sampleTick]);
+  }, [selected, sampleTick, settings.statsMode]);
+
+  const emptyLabel = fish ? t("stats.fish.dayEmpty") : t("stats.dayEmpty");
 
   const sessionLabel = useMemo(() => {
-    if (!summary || summary.activeMs === 0) return t("stats.dayEmpty");
+    if (!summary || summary.activeMs === 0) return emptyLabel;
     if (summary.live) {
       const last = summary.segments[summary.segments.length - 1];
-      if (!last) return t("stats.dayEmpty");
-      return t("stats.liveSince", {
-        duration: formatDuration(Math.max(0, now - last.startMs), lang),
-      });
+      if (!last) return emptyLabel;
+      const duration = formatDuration(Math.max(0, now - last.startMs), lang);
+      return fish
+        ? t("stats.fish.liveSince", { duration })
+        : t("stats.liveSince", { duration });
     }
     if (summary.firstStartMs && summary.lastEndMs) {
       return `${formatClock(summary.firstStartMs)} – ${formatClock(summary.lastEndMs)}`;
     }
-    return t("stats.dayEmpty");
-  }, [summary, now, lang, t]);
+    return emptyLabel;
+  }, [summary, now, lang, t, fish, emptyLabel]);
 
   const metrics = [
     {
-      label: t("stats.firstStart"),
+      label: fish ? t("stats.fish.firstStart") : t("stats.firstStart"),
       value: summary?.firstStartMs ? formatClock(summary.firstStartMs) : "—",
     },
     {
-      label: t("stats.lastEnd"),
+      label: fish ? t("stats.fish.lastEnd") : t("stats.lastEnd"),
       value: summary?.lastEndMs ? formatClock(summary.lastEndMs) : "—",
     },
     {
-      label: t("stats.longest"),
+      label: fish ? t("stats.fish.longest") : t("stats.longest"),
       value: summary ? formatDuration(summary.longestMs, lang) : "—",
     },
     {
-      label: t("stats.sessions"),
+      label: fish ? t("stats.fish.sessions") : t("stats.sessions"),
       value: summary ? `${summary.segments.length}` : "—",
     },
   ];
@@ -107,8 +114,8 @@ export function DashboardPage() {
   return (
     <>
       <PageHeader
-        title={t("stats.title")}
-        subtitle={t("stats.sampleHint")}
+        title={fish ? t("stats.fish.title") : t("stats.title")}
+        subtitle={fish ? t("stats.fish.sampleHint") : t("stats.sampleHint")}
         actions={
           selected !== today ? (
             <Button variant="secondary" size="sm" onClick={() => setSelected(today)}>
@@ -136,10 +143,15 @@ export function DashboardPage() {
                   {t("common.today")}
                 </span>
               )}
+              {fish && (
+                <span className="rounded-full bg-accent-soft px-1.5 py-[1px] text-[10px] font-medium text-accent">
+                  {t("settings.mode.fish")}
+                </span>
+              )}
               {summary?.live && (
                 <span className="flex items-center gap-1 rounded-full bg-accent-soft px-1.5 py-[1px] text-[10px] font-medium text-accent">
                   <span className="size-1.5 rounded-full bg-accent" />
-                  {t("stats.live")}
+                  {fish ? t("stats.fish.live") : t("stats.live")}
                 </span>
               )}
             </div>
@@ -169,7 +181,7 @@ export function DashboardPage() {
       {/* 近半月趋势 */}
       <Section
         className="mb-3"
-        title={t("stats.trend")}
+        title={fish ? t("stats.fish.trend") : t("stats.trend")}
         hint={
           trend
             ? t("stats.trendHint", {
@@ -194,7 +206,11 @@ export function DashboardPage() {
       </Section>
 
       {/* 近 7 天时间段 */}
-      <Section className="mb-3" title={t("stats.timeline")} hint={t("stats.timelineHint")}>
+      <Section
+        className="mb-3"
+        title={fish ? t("stats.fish.timeline") : t("stats.timeline")}
+        hint={fish ? t("stats.fish.timelineHint") : t("stats.timelineHint")}
+      >
         {timeline.length > 0 ? (
           <TimelineRows days={timeline} selected={selected} onSelect={setSelected} />
         ) : (
@@ -204,8 +220,8 @@ export function DashboardPage() {
 
       {/* 历史热力图 */}
       <Section
-        title={t("stats.heatmap")}
-        hint={t("stats.heatmapHint")}
+        title={fish ? t("stats.fish.heatmap") : t("stats.heatmap")}
+        hint={fish ? t("stats.fish.heatmapHint") : t("stats.heatmapHint")}
         actions={<HeatmapLegend />}
       >
         {heatmap ? (

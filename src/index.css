@@ -69,6 +69,74 @@
   --shadow-float: 0 16px 48px -12px rgba(0, 0, 0, 0.7);
 }
 
+/* ==========================================================================
+   摸鱼模式的配色（`<html data-mode="fish">`）
+   工作模式是苔绿（April / April Dark），摸鱼模式换成蓝调：
+   浅色取 ayu-light，深色取 acrylic-dark（Windows 11 Fluent + Campbell 色板）。
+   两套都写成 `[data-mode="fish"][data-theme="…"]`（双属性，特异性更高），
+   这样既压过 `:root` 的浅色，也压过 `[data-theme="dark"]` 的深色，不用关心顺序。
+   ========================================================================== */
+
+/* 摸鱼 · 浅色：ayu-light */
+[data-mode="fish"][data-theme="light"] {
+  color-scheme: light;
+
+  --c-canvas: #fcfcfc;
+  --c-sidebar: #f4f4f4;
+  --c-surface: #ffffff;
+  --c-subtle: #f1f4f7;
+  --c-ink: #1a1a1a;
+  --c-ink-soft: #8e8e93;
+  --c-ink-faint: #b3b3b8;
+  --c-hairline: #e6e6e6;
+  --c-hairline-strong: #d7d7d7;
+  --c-accent: #4196df;
+  --c-accent-hover: #3684c9;
+  --c-accent-soft: rgba(65, 150, 223, 0.12);
+  --c-on-accent: #ffffff;
+  --c-danger: #e7666a;
+
+  /* 摸鱼越久颜色越深：淡蓝 → ayu 蓝 */
+  --c-heat-0: #e9edf1;
+  --c-heat-1: #cfe2f4;
+  --c-heat-2: #9dc7e9;
+  --c-heat-3: #66a9df;
+  --c-heat-4: #4196df;
+
+  --shadow-card: 0 1px 2px rgba(18, 32, 45, 0.05), 0 8px 24px -12px rgba(18, 32, 45, 0.14);
+  --shadow-float: 0 10px 40px -12px rgba(12, 24, 35, 0.26);
+}
+
+/* 摸鱼 · 深色：acrylic-dark */
+[data-mode="fish"][data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Fluent：内容列走在 #202020 的实底上，导航列是 #2C2C2C 的亚克力 */
+  --c-canvas: #202020;
+  --c-sidebar: #2c2c2c;
+  --c-surface: #2c2c2c;
+  --c-subtle: #383838;
+  --c-ink: #ffffff;
+  --c-ink-soft: #c5c5c5;
+  --c-ink-faint: #8b8b8b;
+  --c-hairline: #3a3a3a;
+  --c-hairline-strong: #4a4a4a;
+  --c-accent: #60cdff;
+  --c-accent-hover: #8addff;
+  --c-accent-soft: rgba(96, 205, 255, 0.16);
+  --c-on-accent: #0d1f28;
+  --c-danger: #ff99a4;
+
+  --c-heat-0: #2e2e2e;
+  --c-heat-1: #1c3a49;
+  --c-heat-2: #27596f;
+  --c-heat-3: #3e8fb0;
+  --c-heat-4: #60cdff;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 32px -16px rgba(0, 0, 0, 0.7);
+  --shadow-float: 0 16px 48px -12px rgba(0, 0, 0, 0.75);
+}
+
 @theme inline {
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;

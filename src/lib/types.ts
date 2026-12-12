@@ -7,8 +7,17 @@ export type Language = "zh" | "en" | "system";
 export type Shortcut = "bothShift" | "bothControl" | "bothAlt";
 /** 界面明暗：跟随系统 / 浅色 / 深色 */
 export type Theme = "system" | "light" | "dark";
+/**
+ * 统计口径。
+ * - `work`：统计键鼠活跃的时间（默认）
+ * - `fish`：统计上班时间段内不在工作的时间（摸鱼）
+ *
+ * 只影响统计与配色，不影响采样、落盘与闹钟判定。
+ */
+export type StatsMode = "work" | "fish";
 
 export interface Settings {
+  statsMode: StatsMode;
   detectMouse: boolean;
   detectKeyboard: boolean;
   freezeMinutes: number;

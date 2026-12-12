@@ -98,7 +98,8 @@ function Sidebar({ tab, onTabChange }: { tab: Tab; onTabChange: (tab: Tab) => vo
 /** 侧边栏底部的实时状态，让用户随时知道有没有在记录。 */
 function LiveBadge() {
   const { t, lang } = useI18n();
-  const { live } = useAppData();
+  const { live, settings } = useAppData();
+  const fish = settings.statsMode === "fish";
 
   return (
     <div className="mt-auto px-3 pb-3">
@@ -116,7 +117,11 @@ function LiveBadge() {
         </span>
         <div className="min-w-0 leading-tight">
           <div className="truncate text-[11px] text-ink-soft">
-            {live.isActive ? t("stats.live") : t("stats.idle")}
+            {fish
+              ? t("stats.fish.today")
+              : live.isActive
+                ? t("stats.live")
+                : t("stats.idle")}
           </div>
           <div className="tabular text-[11px] font-medium text-ink">
             {formatDuration(live.todayActiveMs, lang)}

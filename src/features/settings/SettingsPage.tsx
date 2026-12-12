@@ -1,4 +1,4 @@
-import { ExternalLink, FolderOpen, Monitor, Moon, Power, Sun } from "lucide-react";
+import { Briefcase, ExternalLink, Fish, FolderOpen, Monitor, Moon, Power, Sun } from "lucide-react";
 
 import { useAppData } from "@/app/AppDataProvider";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -16,7 +16,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { Switch } from "@/components/ui/switch";
 import { useI18n } from "@/i18n";
 import { api } from "@/lib/api";
-import type { Language, Shortcut, Theme } from "@/lib/types";
+import type { Language, Shortcut, StatsMode, Theme } from "@/lib/types";
 
 const FREEZE_OPTIONS = [1, 2, 3, 5, 10, 15, 20, 30];
 const RING_OPTIONS = [15, 30, 45, 60, 90, 120];
@@ -32,6 +32,37 @@ export function SettingsPage() {
       <PageHeader title={t("settings.title")} />
 
       <div className="flex flex-col gap-3">
+        {/* 统计口径放在最上面：它决定下面所有统计怎么算，也决定整套配色 */}
+        <Section title={t("settings.statsMode")} hint={t("settings.statsModeHint")}>
+          <div className="divide-y divide-hairline">
+            <Row
+              title={t("settings.statsModeRow")}
+              hint={
+                settings.statsMode === "fish"
+                  ? t("settings.statsModeFishHint")
+                  : t("settings.statsModeWorkHint")
+              }
+            >
+              <Segmented<StatsMode>
+                value={settings.statsMode}
+                onChange={(mode) => void updateSettings({ statsMode: mode })}
+                options={[
+                  {
+                    value: "work",
+                    label: t("settings.mode.work"),
+                    icon: <Briefcase className="size-3.5" />,
+                  },
+                  {
+                    value: "fish",
+                    label: t("settings.mode.fish"),
+                    icon: <Fish className="size-3.5" />,
+                  },
+                ]}
+              />
+            </Row>
+          </div>
+        </Section>
+
         <Section title={t("settings.detection")} hint={t("settings.detectionHint")}>
           <div className="divide-y divide-hairline">
             <Row title={t("settings.detectMouse")} hint={t("settings.detectMouseHint")}>

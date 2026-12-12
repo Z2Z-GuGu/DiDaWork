@@ -8,6 +8,7 @@ import { AlarmsPage } from "@/features/alarms/AlarmsPage";
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
 import { SettingsPage } from "@/features/settings/SettingsPage";
 import { useTheme } from "@/hooks/useTheme";
+import { cachedMode, cachedTheme } from "@/lib/theme";
 import { I18nProvider } from "@/i18n";
 
 /** 开发时可以用 `?tab=settings` 直接打开某一页，方便在浏览器里截图/调样式。 */
@@ -26,10 +27,14 @@ export default function App() {
 }
 
 function AppContent() {
-  const { settings } = useAppData();
+  const { settings, ready } = useAppData();
   const [tab, setTab] = useState<Tab>(initialTab);
 
-  useTheme(settings.theme);
+  // 设置还没读回来时先用上一次缓存的配色，避免深色主题 / 摸鱼模式闪一帧默认色。
+  useTheme(
+    ready ? settings.theme : cachedTheme(),
+    ready ? settings.statsMode : cachedMode(),
+  );
 
   return (
     <I18nProvider language={settings.language}>

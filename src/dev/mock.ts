@@ -87,6 +87,7 @@ function summaryOf(date: Date): DaySummary {
 }
 
 let settings: Settings = {
+  statsMode: "work",
   detectMouse: true,
   detectKeyboard: true,
   freezeMinutes: 5,
@@ -156,11 +157,13 @@ function trendOf(days: number, end?: string): Trend {
     return { date: dateKey(date), activeMs: summaryOf(date).activeMs };
   });
   const totalMs = points.reduce((sum, point) => sum + point.activeMs, 0);
-  const working = points.filter((point) => point.activeMs > 0);
+  // 与后端一致：日均排除"今天"（还在增长）与没记录的天
+  const working = points.filter((point) => point.activeMs > 0 && point.date !== TODAY_KEY);
+  const recordedMs = working.reduce((sum, point) => sum + point.activeMs, 0);
   return {
     points,
     totalMs,
-    averageMs: working.length ? Math.round(totalMs / working.length) : 0,
+    averageMs: working.length ? Math.round(recordedMs / working.length) : 0,
     maxMs: points.reduce((max, point) => Math.max(max, point.activeMs), 0),
   };
 }

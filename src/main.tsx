@@ -3,10 +3,11 @@ import ReactDOM from "react-dom/client";
 
 import App from "./App";
 import "./index.css";
-import { applyTheme, cachedTheme } from "./lib/theme";
+import { applyMode, applyTheme, cachedMode, cachedTheme } from "./lib/theme";
 
-/** 首帧之前先把明暗定好，避免深色偏好下闪一帧白底。 */
+/** 首帧之前先把明暗和统计口径定好，避免闪一帧旧配色。 */
 applyTheme(cachedTheme());
+applyMode(cachedMode());
 
 function render() {
   ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(

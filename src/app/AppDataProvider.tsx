@@ -50,6 +50,7 @@ interface AppDataValue {
 }
 
 const FALLBACK_SETTINGS: Settings = {
+  statsMode: "work",
   detectMouse: true,
   detectKeyboard: true,
   freezeMinutes: 5,
