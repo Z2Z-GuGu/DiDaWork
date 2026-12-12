@@ -61,10 +61,10 @@ fn tick(app: &AppHandle, state: &SharedState, monitor: &mut dyn InputMonitor, no
     let sample = monitor.sample();
     let working = sample.filtered(settings.detect_mouse, settings.detect_keyboard);
 
-    // 1. 跨零点先切分，保证时段不会跨天存进同一个文件。
+    // 1. 跨统计日（早上 6 点）先切分，保证时段不会跨天存进同一个文件。
     let today = time::date_of(now);
-    let midnight = time::start_of_day_ms(today);
-    if let Some(head) = state.with_tracker(|tracker| tracker.roll_over(midnight)) {
+    let day_start = time::start_of_day_ms(today);
+    if let Some(head) = state.with_tracker(|tracker| tracker.roll_over(day_start)) {
         state.commit_segment(head);
     }
 
@@ -79,5 +79,5 @@ fn tick(app: &AppHandle, state: &SharedState, monitor: &mut dyn InputMonitor, no
     // 3. 广播最新状态，供界面与托盘刷新。
     let status = state.refresh_live_status(now);
     let _ = app.emit(events::LIVE_STATUS, &status);
-    tray::update_today(app, status.today_active_ms, settings.language);
+    tray::update_today(app, status.today_active_ms, settings.language, settings.stats_mode);
 }

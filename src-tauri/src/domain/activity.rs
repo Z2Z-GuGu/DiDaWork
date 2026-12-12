@@ -146,7 +146,7 @@ impl ActivityTracker {
         self.current.take().filter(|seg| !seg.is_empty())
     }
 
-    /// 跨天切分：把 0 点之前的部分吐出来，当前时段从 0 点重新开始。
+    /// 跨统计日切分：把日界（早上 6 点）之前的部分吐出来，当前时段从日界重新开始。
     pub fn roll_over(&mut self, midnight_ms: i64) -> Option<ActiveSegment> {
         let segment = self.current?;
         if segment.start_ms >= midnight_ms {
@@ -204,13 +204,13 @@ mod tests {
     }
 
     #[test]
-    fn 跨零点会切分成两段() {
+    fn 跨日界会切分成两段() {
         let mut tracker = ActivityTracker::new();
         tracker.observe(10 * MIN, true, MIN, 5 * MIN);
-        let midnight = 30 * MIN;
-        let head = tracker.roll_over(midnight).unwrap();
-        assert_eq!(head, ActiveSegment::new(9 * MIN, midnight));
-        assert_eq!(tracker.current_start_ms(), Some(midnight));
+        let day_start = 30 * MIN;
+        let head = tracker.roll_over(day_start).unwrap();
+        assert_eq!(head, ActiveSegment::new(9 * MIN, day_start));
+        assert_eq!(tracker.current_start_ms(), Some(day_start));
     }
 
     #[test]
