@@ -5,6 +5,35 @@ All notable changes to DiDaWork are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Slacking mode**: a new statistics mode (Work / Slacking, picked at the top of Settings)
+  that counts time **inside your shift** with no keyboard or mouse activity, instead of time
+  spent working. Both modes read the same recorded data, so switching does not migrate or
+  rewrite anything.
+  - Shift windows come from enabled alarms repeating on that day; gaps between shifts
+    (e.g. lunch) are not counted.
+  - Slacking is the shift windows minus the recorded activity segments, so the two never
+    overlap and each break starts exactly when the last input was detected.
+  - Time still inside the idle threshold — when the tracker still considers you working —
+    is not counted early, and today's window stops at the current moment.
+  - Days without any recorded activity are treated as "no data" rather than a full shift
+    of slacking; in this mode a genuine 0-minute day still counts toward the daily average.
+  - Summary, trend, timeline, heatmap, the sidebar badge and the tray item all follow the
+    selected mode.
+- **Slacking palette**: the whole UI switches to ayu-light / acrylic-dark (blue) in slacking
+  mode via `<html data-mode="fish">`, while work mode keeps the April / April Dark greens.
+
+### Changed
+
+- Rewrote the README in English for a public audience, with a banner, screenshots and a
+  Chinese translation in `README.zh-CN.md`. Both versions state explicitly that the app is a
+  self-observation tool and not meant for monitoring other people.
+- Added technical documentation under `doc/`: architecture, activity tracking, statistics,
+  alarms and notifications, ringtones, development and an FAQ.
+
 ## [0.1.0] - 2026-11-25
 
 First release. A lightweight desktop work timer that lives in the menu bar / system tray:
@@ -29,10 +58,15 @@ and rings paired clock-in / clock-out alarms with system notifications and music
 
 ### Statistics
 
+- A day runs **06:00 → 06:00**, so late-night overtime still counts toward the day it started;
+  storage, day summaries, trends, timeline and heatmap all share that boundary.
 - Today's total active time at a glance.
-- Two-week trend chart with daily average.
-- Last-seven-days timeline showing when each day's sessions happened.
-- GitHub-style yearly heatmap; clicking any cell or row opens that day's detail.
+- Two-week trend chart; the dashed daily average ignores today (still growing) and days with
+  no recorded activity.
+- Last-seven-days timeline drawn from 06:00 to 06:00, with each day's configured shift shaded
+  behind the activity bars.
+- GitHub-style yearly heatmap; cells resize with the window, and clicking any cell or row
+  opens that day's detail.
 
 ### Alarms
 
