@@ -9,6 +9,13 @@ export const MS_MINUTE = 60_000;
 export const MS_HOUR = 3_600_000;
 export const MS_DAY = 86_400_000;
 
+/**
+ * 一个统计日的起点（本地时间）。
+ *
+ * 与后端 `domain/time.rs` 的 `DAY_START_HOUR` 必须一致：0–6 点的活动算前一天。
+ */
+export const DAY_START_HOUR = 6;
+
 /** `YYYY-MM-DD`（本地） */
 export function dateKey(date: Date): string {
   const year = date.getFullYear();
@@ -17,8 +24,15 @@ export function dateKey(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
+/** 当前统计日：凌晨 6 点之前仍算前一天。 */
 export function todayKey(): string {
-  return dateKey(new Date());
+  const now = new Date();
+  if (now.getHours() < DAY_START_HOUR) {
+    const previous = new Date(now);
+    previous.setDate(previous.getDate() - 1);
+    return dateKey(previous);
+  }
+  return dateKey(now);
 }
 
 /** `YYYY-MM-DD` → 本地当天 0 点 */
@@ -38,9 +52,9 @@ export function weekdayIndex(key: string): number {
   return (parseKey(key).getDay() + 6) % 7;
 }
 
-/** 该天 0 点的时间戳 */
-export function startOfDay(key: string): number {
-  return parseKey(key).getTime();
+/** 该统计日的起点（本地 06:00）时间戳 */
+export function startOfLogicalDay(key: string): number {
+  return parseKey(key).getTime() + DAY_START_HOUR * MS_HOUR;
 }
 
 /** 时长 → "3 小时 20 分" / "3h 20m" */

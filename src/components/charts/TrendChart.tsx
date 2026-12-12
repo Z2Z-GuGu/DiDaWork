@@ -32,15 +32,12 @@ export function TrendChart({
   return (
     <div>
       <div className="relative" style={{ height: CHART_HEIGHT }}>
+        {/* 只在图上画一条虚线，不写字：文字容易被柱子压住，上方标题里已经有日均时长。 */}
         {averageMs > 0 ? (
           <div
             className="pointer-events-none absolute inset-x-0 border-t border-dashed border-hairline-strong"
             style={{ bottom: `${averageLine}%` }}
-          >
-            <span className="tabular absolute -top-[15px] right-0 rounded bg-surface px-1 text-[10px] text-ink-faint">
-              {t("stats.avg")} {formatDuration(averageMs, lang)}
-            </span>
-          </div>
+          />
         ) : null}
 
         <div className="flex h-full items-end gap-[3px]">
