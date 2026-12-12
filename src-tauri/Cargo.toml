@@ -1,6 +1,6 @@
 [package]
 name = "didawork"
-version = "0.1.0"
+version = "0.1.1"
 description = "DiDaWork — 轻量的工作计时与上下班闹钟"
 authors = ["DiDaWork"]
 edition = "2024"
