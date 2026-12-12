@@ -11,7 +11,7 @@ use serde::Serialize;
 
 use crate::domain::activity::{coalesce, ActiveSegment, ActivityTracker};
 use crate::domain::alarm::Alarm;
-use crate::domain::settings::Settings;
+use crate::domain::settings::{Settings, StatsMode};
 use crate::domain::time;
 use crate::infra::ringtones::{Library, DIR_NAME as RINGTONES_DIR};
 use crate::infra::store::Store;
@@ -24,7 +24,7 @@ pub struct LiveStatus {
     pub is_active: bool,
     /// 进行中时段的起点。
     pub segment_start_ms: Option<i64>,
-    /// 今天累计活跃毫秒（含进行中时段）。
+    /// 今天累计的统计值（含进行中时段），口径跟着设置里的「工作 / 摸鱼」走。
     pub today_active_ms: i64,
     /// 最后一次采样时刻。
     pub last_sample_ms: i64,
@@ -142,10 +142,28 @@ impl AppState {
 
     pub fn refresh_live_status(&self, now_ms: i64) -> LiveStatus {
         let (segments, live) = self.today_segments();
+        // 摸鱼模式：把"上班时间内没在干活"的时段算出来当累计值。
+        // 今天还没有任何活跃记录时不把整个班次算成摸鱼（与统计页同一口径）。
+        let fish_ms = if segments.is_empty() {
+            0
+        } else {
+            let view = crate::domain::stats::fish_now(
+                &self.alarms(),
+                time::today(),
+                &segments,
+                live,
+                now_ms,
+            );
+            view.segments.iter().map(ActiveSegment::duration_ms).sum()
+        };
+        let today_ms = match self.settings().stats_mode {
+            StatsMode::Work => segments.iter().map(ActiveSegment::duration_ms).sum(),
+            StatsMode::Fish => fish_ms,
+        };
         let status = LiveStatus {
             is_active: live,
             segment_start_ms: self.with_tracker(|tracker| tracker.current_start_ms()),
-            today_active_ms: segments.iter().map(|segment| segment.duration_ms()).sum(),
+            today_active_ms: today_ms,
             last_sample_ms: now_ms,
             last_input_ms: segments.last().map(|segment| segment.end_ms),
         };

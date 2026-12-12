@@ -77,7 +77,8 @@ pub fn run() {
             let state: SharedState = Arc::new(AppState::new(store));
             app.manage(Arc::clone(&state));
 
-            service::tray::setup(app.handle(), state.settings().language)?;
+            let settings = state.settings();
+            service::tray::setup(app.handle(), settings.language, settings.stats_mode)?;
             platform::notify::prepare(app.handle());
             service::tracker::spawn(app.handle().clone(), Arc::clone(&state));
             service::alarm_scheduler::spawn(app.handle().clone(), Arc::clone(&state));

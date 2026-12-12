@@ -9,7 +9,7 @@ use tauri::image::Image;
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, Wry};
 
-use crate::domain::settings::Language;
+use crate::domain::settings::{Language, StatsMode};
 use crate::service::{ringer, window};
 use crate::state::SharedState;
 
@@ -21,9 +21,9 @@ struct TrayItems {
 
 const TRAY_ID: &str = "didawork";
 
-pub fn setup(app: &AppHandle, language: Language) -> tauri::Result<()> {
+pub fn setup(app: &AppHandle, language: Language, mode: StatsMode) -> tauri::Result<()> {
     let open = MenuItem::with_id(app, "open", label(language, "打开 DiDaWork", "Open DiDaWork"), true, None::<&str>)?;
-    let today = MenuItem::with_id(app, "today", format_today(language, 0), false, None::<&str>)?;
+    let today = MenuItem::with_id(app, "today", format_today(language, 0, mode), false, None::<&str>)?;
     // 平时禁用：菜单里留一行灰掉的"关闭闹钟"，响铃时自动变亮。
     let dismiss = MenuItem::with_id(app, "dismiss", dismiss_label(language), false, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", label(language, "退出", "Quit"), true, None::<&str>)?;
@@ -90,17 +90,17 @@ fn with_icon(builder: TrayIconBuilder<Wry>, app: &AppHandle) -> TrayIconBuilder<
     builder
 }
 
-/// 每分钟调用一次，更新托盘菜单里的今日工作时长。
-pub fn update_today(app: &AppHandle, active_ms: i64, language: Language) {
+/// 每分钟调用一次，更新托盘菜单里的今日统计值（口径跟着「工作 / 摸鱼」）。
+pub fn update_today(app: &AppHandle, active_ms: i64, language: Language, mode: StatsMode) {
     if let Some(items) = app.try_state::<TrayItems>() {
-        let _ = items.today.set_text(format_today(language, active_ms));
+        let _ = items.today.set_text(format_today(language, active_ms, mode));
     }
 }
 
-/// 语言变化时刷新菜单文案。
-pub fn refresh_labels(app: &AppHandle, language: Language, active_ms: i64) {
+/// 语言或统计口径变化时刷新菜单文案。
+pub fn refresh_labels(app: &AppHandle, language: Language, mode: StatsMode, active_ms: i64) {
     if let Some(items) = app.try_state::<TrayItems>() {
-        let _ = items.today.set_text(format_today(language, active_ms));
+        let _ = items.today.set_text(format_today(language, active_ms, mode));
         let _ = items.dismiss.set_text(dismiss_label(language));
     }
 }
@@ -123,13 +123,17 @@ fn label(language: Language, zh: &str, en: &str) -> String {
     }
 }
 
-fn format_today(language: Language, active_ms: i64) -> String {
+fn format_today(language: Language, active_ms: i64, mode: StatsMode) -> String {
     let minutes = active_ms / 60_000;
     let (hours, rest) = (minutes / 60, minutes % 60);
+    let (zh_prefix, en_prefix) = match mode {
+        StatsMode::Work => ("今日已工作", "Today"),
+        StatsMode::Fish => ("今日已摸鱼", "Slacked"),
+    };
     match (language, hours) {
-        (Language::En, 0) => format!("Today: {rest}m"),
-        (Language::En, _) => format!("Today: {hours}h {rest}m"),
-        (_, 0) => format!("今日已工作 {rest} 分钟"),
-        (_, _) => format!("今日已工作 {hours} 小时 {rest} 分"),
+        (Language::En, 0) => format!("{en_prefix}: {rest}m"),
+        (Language::En, _) => format!("{en_prefix}: {hours}h {rest}m"),
+        (_, 0) => format!("{zh_prefix} {rest} 分钟"),
+        (_, _) => format!("{zh_prefix} {hours} 小时 {rest} 分"),
     }
 }

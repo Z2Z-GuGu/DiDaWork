@@ -27,9 +27,31 @@ pub enum Theme {
     Dark,
 }
 
+/// 统计口径。
+///
+/// * `Work` —— 统计键鼠活跃的时间（一直以来默认的口径）；
+/// * `Fish` —— 统计上班时间段内**不在**工作的时间（摸鱼）。
+///
+/// 只影响统计与展示，不影响采样、落盘与闹钟判定：原始活跃时段始终按同一套规则记录，
+/// 切换模式只是换一种算法去读同一份数据，历史记录不需要迁移。
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum StatsMode {
+    Work,
+    Fish,
+}
+
+impl Default for StatsMode {
+    fn default() -> Self {
+        Self::Work
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Settings {
+    /// 统计口径：工作 / 摸鱼。
+    pub stats_mode: StatsMode,
     /// 是否用鼠标活动判定工作。
     pub detect_mouse: bool,
     /// 是否用键盘输入判定工作。
@@ -56,6 +78,7 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Self {
+            stats_mode: StatsMode::Work,
             detect_mouse: true,
             detect_keyboard: true,
             freeze_minutes: 5,

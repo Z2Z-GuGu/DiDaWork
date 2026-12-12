@@ -20,13 +20,10 @@ pub fn save_settings(
 ) -> Settings {
     let saved = state.replace_settings(settings);
 
-    // 语言可能变了，托盘文案跟着刷新。
-    let status = state.live_status();
-    tray::refresh_labels(&app, saved.language, status.today_active_ms);
-    let _ = app.emit(events::SETTINGS_CHANGED, &saved);
-
-    // 设置改动可能影响"是否活跃"，立刻用新规则重算一次展示值。
+    // 设置改动可能影响"是否活跃"、也可能换了统计口径，先重算展示值再刷托盘。
     let refreshed = state.refresh_live_status(crate::domain::time::now_ms());
+    tray::refresh_labels(&app, saved.language, saved.stats_mode, refreshed.today_active_ms);
+    let _ = app.emit(events::SETTINGS_CHANGED, &saved);
     let _ = app.emit(events::LIVE_STATUS, &refreshed);
 
     saved
